@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172554" />
+    <title>Controle de gastos — Construção da casa</title>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --blue: #1d4ed8;
+        --ink: #172033;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --bg: #f1f5f9;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+
+      main {
+        width: min(100%, 600px);
+        margin: auto;
+        padding: 16px 14px 36px;
+      }
+
+      header {
+        padding: 18px 16px;
+        background: #172554;
+        color: white;
+        border-radius: 16px;
+        margin-bottom: 14px;
+      }
+
+      header h1 {
+        font-size: 20px;
+        margin: 0 0 5px;
+      }
+
+      header p {
+        margin: 0;
+        color: #cbd5e1;
+        font-size: 13px;
+      }
+
+      .total-card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+
+      .total-card small {
+        color: var(--muted);
+      }
+
+      .total {
+        display: block;
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+        margin-top: 2px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .stat {
+        background: #f8fafc;
+        padding: 10px;
+        border-radius: 10px;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 17px;
+      }
+
+      section {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 15px;
+        margin-bottom: 14px;
+      }
+
+      h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        color: #334155;
+        font-weight: 650;
+        margin: 10px 0 5px;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 2px solid #bfdbfe;
+        border-color: var(--blue);
+      }
+
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 12px 0 2px;
+        font-weight: 500;
+      }
+
+      .check input {
+        width: 18px;
+        min-height: 18px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 10px 13px;
+        font: 650 14px system-ui;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: var(--blue);
+        color: white;
+        width: 100%;
+        margin-top: 13px;
+      }
+
+      .secondary {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+
+      .danger {
+        color: #b91c1c;
+        background: #fee2e2;
+      }
+
+      /* Botões de download com dimensões iguais */
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      .actions button {
+        width: 100%;
+        height: 56px;
+        min-height: 56px;
+        margin: 0;
+        padding: 8px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        line-height: 1.2;
+        font-size: 13px;
+      }
+
+      .actions .primary {
+        margin: 0;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        padding: 5px;
+        background: #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 14px;
+        position: sticky;
+        top: 6px;
+        z-index: 5;
+      }
+
+      .tab-button {
+        min-height: 42px;
+        padding: 8px 4px;
+        background: transparent;
+        color: #475569;
+        font-size: 12px;
+      }
+
+      .tab-button.active {
+        background: white;
+        color: #1d4ed8;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .toolbar h2 {
+        margin: 0;
+      }
+
+      .expense {
+        border-top: 1px solid var(--line);
+        padding: 12px 0;
+      }
+
+      .expense:first-of-type {
+        border-top: 0;
+      }
+
+      .expense-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .expense-name {
+        font-weight: 700;
+      }
+
+      .expense-value {
+        font-weight: 750;
+        white-space: nowrap;
+      }
+
+      .meta,
+      .note {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 3px;
+      }
+
+      .expense-buttons {
+        display: flex;
+        gap: 7px;
+        margin-top: 8px;
+      }
+
+      .expense-buttons button {
+        min-height: 32px;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 18px 4px;
+      }
+
+      .item-line {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        margin: 9px 0;
+      }
+
+      .item-line-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .item-line .grid2 {
+        margin-top: 2px;
+      }
+
+      .item-line .remove-line {
+        min-height: 30px;
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+
+      .product-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .product-row:first-of-type {
+        border-top: 0;
+      }
+
+      .product-row button {
+        min-height: 30px;
+        padding: 5px 9px;
+      }
+
+      .small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .warning {
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+        margin-top: 12px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: rgba(15, 23, 42, 0.58);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .modal-card {
+        width: min(100%, 576px);
+        max-height: 88dvh;
+        overflow: auto;
+        margin: 0;
+        border-radius: 18px 18px 12px 12px;
+        padding: 16px;
+        background: white;
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+      }
+
+      .modal-card .primary {
+        margin-top: 10px;
+      }
+
+      @media (min-width: 601px) {
+        .modal-backdrop {
+          align-items: center;
+        }
+
+        .modal-card {
+          border-radius: 16px;
+        }
+      }
+
+      /* Impressão: todas as abas em páginas separadas */
+      @media print {
+        @page {
+          size: A4;
+          margin: 12mm;
+        }
+
+        body {
+          background: white;
+          color: #111827;
+        }
+
+        main {
+          width: 100%;
+          max-width: none;
+          padding: 0;
+        }
+
+        header {
+          background: white;
+          color: #111827;
+          border: 1px solid #ddd;
+        }
+
+        header p {
+          color: #555;
+        }
+
+        .no-print,
+        .expense-buttons,
+        .tabs {
+          display: none !important;
+        }
+
+        .tab-panel,
+        .tab-panel.active {
+          display: block !important;
+        }
+
+        .tab-panel:not(#tab-home) {
+          break-before: page;
+          page-break-before: always;
+        }
+
+        section,
+        .total-card {
+          break-inside: avoid;
+          box-shadow: none;
+        }
+
+        input,
+        textarea,
+        select {
+          border: 0;
+          padding-left: 0;
+          color: #111827;
+        }
+
+        .expense {
+          break-inside: avoid;
+        }
+      }
+
+      /* Configuração da geração do PDF */
+      .pdf-export .tab-panel {
+        display: block !important;
+      }
+
+      .pdf-export .tab-panel:not(#tab-home) {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .pdf-export .no-print,
+      .pdf-export .tabs,
+      .pdf-export .expense-buttons,
+      .pdf-export #productList button {
+        display: none !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <header>
+        <h1>Controle de gastos</h1>
+        <p>Construção da casa · seus dados ficam salvos neste aparelho</p>
+      </header>
+
+      <nav class="tabs no-print" aria-label="Navegação principal">
+        <button type="button" class="tab-button active" data-tab="home">
+          Início
+        </button>
+        <button type="button" class="tab-button" data-tab="products">
+          Produtos
+        </button>
+        <button type="button" class="tab-button" data-tab="launches">
+          Lançamentos
+        </button>
+        <button type="button" class="tab-button" data-tab="totals">
+          Totais
+        </button>
+      </nav>
+
+      <!-- INÍCIO -->
+      <div class="tab-panel active" id="tab-home">
+        <div class="total-card">
+          <small>Total gasto registrado</small>
+          <strong class="total" id="grandTotal">R$ 0,00</strong>
+
+          <div class="stats">
+            <div class="stat">
+              <small>Lançamentos</small>
+              <strong id="expenseCount">0</strong>
+            </div>
+
+            <div class="stat">
+              <small>Produtos cadastrados</small>
+              <strong id="productCount">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="no-print">
+          <h2>Adicionar gasto</h2>
+
+          <form id="expenseForm">
+            <div class="toolbar">
+              <strong>Produtos deste gasto</strong>
+              <button class="secondary" type="button" id="addExpenseItem">
+                + Produto
+              </button>
+            </div>
+
+            <div id="expenseItems"></div>
+
+            <div class="stat" style="margin-top: 10px">
+              <small>Total deste gasto</small>
+              <strong id="expenseFormTotal">R$ 0,00</strong>
+            </div>
+
+            <label for="expenseDate">Data</label>
+            <input id="expenseDate" type="date" required />
+
+            <label class="check">
+              <input id="receipt" type="checkbox" />
+              Tenho comprovante
+            </label>
+
+            <label for="expenseNote">Detalhes / observação do lançamento</label>
+            <textarea
+              id="expenseNote"
+              placeholder="Ex.: compra de materiais, serviço realizado..."
+            ></textarea>
+
+            <button class="primary" type="submit" id="saveExpense">
+              Adicionar gasto
+            </button>
+
+            <button
+              class="secondary hidden"
+              type="button"
+              id="cancelEdit"
+              style="width: 100%; margin-top: 8px"
+            >
+              Cancelar edição
+            </button>
+          </form>
+        </section>
+
+        <section>
+          <h2>Resumo</h2>
+          <p class="small">
+            Use as abas para cadastrar produtos, consultar lançamentos e
+            acompanhar os totais da construção.
+          </p>
+
+          <button
+            class="secondary no-print"
+            type="button"
+            data-go-tab="launches"
+            style="width: 100%"
+          >
+            Ver lançamentos
+          </button>
+        </section>
+      </div>
+
+      <!-- PRODUTOS -->
+      <div class="tab-panel" id="tab-products">
+        <section>
+          <div class="no-print">
+            <h2>Produtos e serviços</h2>
+            <form id="productForm">
+              <label for="newProduct">Nome do produto ou serviço</label>
+              <input
+                id="newProduct"
+                maxlength="80"
+                placeholder="Ex.: Cimento, pedreiro, areia..."
+                required
+              />
+              <button class="primary" type="submit">Cadastrar produto</button>
+            </form>
+          </div>
+
+          <div id="productList" style="margin-top: 12px"></div>
+        </section>
+      </div>
+
+      <!-- LANÇAMENTOS -->
+      <div class="tab-panel" id="tab-launches">
+        <section>
+          <div class="toolbar">
+            <h2>Lançamentos</h2>
+            <span class="small" id="visibleCount"></span>
+          </div>
+
+          <label class="no-print" for="filterText">Buscar lançamento</label>
+          <input
+            class="no-print"
+            id="filterText"
+            placeholder="Buscar por produto ou observação..."
+          />
+
+          <div id="expenseList"></div>
+        </section>
+      </div>
+
+      <!-- TOTAIS -->
+      <div class="tab-panel" id="tab-totals">
+        <section>
+          <h2>Totais por produto / serviço</h2>
+
+          <div id="groupedTotals"></div>
+
+          <div class="stats">
+            <div class="stat">
+              <small>Quantidade total registrada</small>
+              <strong id="totalQuantity">0</strong>
+            </div>
+
+            <div class="stat">
+              <small>Com comprovante</small>
+              <strong id="receiptCount">0</strong>
+            </div>
+          </div>
+
+          <label for="generalNote">Observação geral da obra</label>
+          <textarea
+            id="generalNote"
+            placeholder="Anotações gerais, adiantamentos, pendências..."
+          ></textarea>
+
+          <p class="small">
+            A observação geral é salva automaticamente neste aparelho.
+          </p>
+        </section>
+
+        <section class="no-print">
+          <h2>Exportar e fazer backup</h2>
+
+          <div class="actions">
+            <button class="primary" type="button" id="pdfButton">
+              ⇩ Baixar resumo PDF
+            </button>
+
+            <button class="secondary" type="button" id="jsonButton">
+              ⇩ Baixar backup JSON
+            </button>
+          </div>
+
+          <p class="small">
+            O PDF prepara todas as abas para impressão. Escolha “Salvar como
+            PDF” no navegador. O JSON guarda produtos, gastos e observações para
+            restaurar seus dados.
+          </p>
+
+          <label for="importJson">Restaurar backup JSON</label>
+          <input id="importJson" type="file" accept="application/json,.json" />
+
+          <div class="warning">
+            Importante: os dados ficam no armazenamento local do navegador.
+            Limpar os dados do navegador ou trocar de aparelho pode apagá-los.
+            Baixe o JSON periodicamente e guarde uma cópia fora do celular.
+          </div>
+        </section>
+      </div>
+
+      <p class="small no-print" style="text-align: center">
+        Controle local · não envia seus dados para a internet
+      </p>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
+
+    <script>
+      (() => {
+        const STORAGE_KEY = "controle-gastos-construcao-v2";
+
+        const brl = (value) =>
+          Number(value || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+
+        const today = new Date();
+
+        const localDate = (d) =>
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+        const uid = () =>
+          crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random()}`;
+
+        const load = () => {
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+            if (
+              saved &&
+              Array.isArray(saved.products) &&
+              Array.isArray(saved.expenses)
+            ) {
+              return saved;
+            }
+          } catch (e) {}
+
+          return {
+            products: [],
+            expenses: [],
+            generalNote: "",
+          };
+        };
+
+        let state = load();
+        let editingId = null;
+
+        const $ = (id) => document.getElementById(id);
+
+        const save = () =>
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        const dateBR = (iso) => (iso ? iso.split("-").reverse().join("/") : "");
+
+        const escapeHtml = (value) =>
+          String(value ?? "").replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+
+        function render() {
+          const total = state.expenses.reduce(
+            (sum, e) => sum + Number(e.amount || 0),
+            0,
+          );
+
+          $("grandTotal").textContent = brl(total);
+          $("expenseCount").textContent = state.expenses.length;
+          $("productCount").textContent = state.products.length;
+
+          $("receiptCount").textContent = state.expenses.filter(
+            (e) => e.receipt,
+          ).length;
+
+          $("totalQuantity").textContent = state.expenses
+            .reduce(
+              (sum, e) =>
+                sum +
+                (e.items || [{ quantity: e.quantity }]).reduce(
+                  (s, i) => s + Number(i.quantity || 0),
+                  0,
+                ),
+              0,
+            )
+            .toLocaleString("pt-BR");
+
+          renderExpenseItems();
+
+          $("productList").innerHTML = state.products.length
+            ? state.products
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+                .map(
+                  (p) => `
+            <div class="product-row">
+              <span>${escapeHtml(p.name)}</span>
+              <button
+                class="danger no-print"
+                data-delete-product="${escapeHtml(p.id)}"
+                type="button"
+                aria-label="Excluir ${escapeHtml(p.name)}"
+              >
+                Excluir
+              </button>
+            </div>
+          `,
+                )
+                .join("")
+            : '<p class="empty">Nenhum produto cadastrado.</p>';
+
+          const filter = $("filterText")
+            .value.trim()
+            .toLocaleLowerCase("pt-BR");
+
+          const expenses = state.expenses
+            .filter((e) =>
+              `${(e.items || [{ product: e.product }])
+                .map((i) => i.product)
+                .join(" ")} ${e.note || ""}`
+                .toLocaleLowerCase("pt-BR")
+                .includes(filter),
+            )
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+          $("visibleCount").textContent =
+            `${expenses.length} de ${state.expenses.length}`;
+
+          $("expenseList").innerHTML = expenses.length
+            ? expenses
+                .map(
+                  (e) => `
+            <article class="expense">
+              <div class="expense-top">
+                <div>
+                  <div class="expense-name">
+                    ${(
+                      e.items || [
+                        {
+                          product: e.product,
+                          quantity: e.quantity,
+                          amount: e.amount,
+                        },
+                      ]
+                    )
+                      .map((i) => escapeHtml(i.product))
+                      .join(", ")}
+                  </div>
+
+                  <div class="meta">
+                    ${dateBR(e.date)} · ${(e.items || []).length || 1} produto(s)
+                  </div>
+                </div>
+
+                <div class="expense-value">${brl(e.amount)}</div>
+              </div>
+
+              ${(e.items || [])
+                .map(
+                  (i) => `
+                <div class="meta">
+                  • ${escapeHtml(i.product)} —
+                  ${Number(i.quantity).toLocaleString("pt-BR")} ×
+                  ${brl(i.amount)}
+                </div>
+              `,
+                )
+                .join("")}
+
+              ${e.note ? `<div class="note">${escapeHtml(e.note)}</div>` : ""}
+
+              <div class="meta">
+                ${e.receipt ? "✓ Com comprovante" : "○ Sem comprovante"}
+              </div>
+
+              <div class="expense-buttons">
+                <button
+                  class="secondary"
+                  data-edit="${escapeHtml(e.id)}"
+                  type="button"
+                >
+                  Editar
+                </button>
+
+                <button
+                  class="danger"
+                  data-delete="${escapeHtml(e.id)}"
+                  type="button"
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          `,
+                )
+                .join("")
+            : '<p class="empty">Nenhum gasto encontrado.</p>';
+
+          const groups = new Map();
+
+          state.expenses.forEach((e) => {
+            const lines = e.items || [
+              {
+                product: e.product,
+                quantity: e.quantity,
+                amount: e.amount,
+              },
+            ];
+
+            lines.forEach((item) => {
+              const g = groups.get(item.product) || {
+                quantity: 0,
+                total: 0,
+                count: 0,
+              };
+
+              g.quantity += Number(item.quantity || 0);
+              g.total += Number(item.amount || 0);
+              g.count++;
+
+              groups.set(item.product, g);
+            });
+          });
+
+          $("groupedTotals").innerHTML = groups.size
+            ? [...groups.entries()]
+                .sort((a, b) => b[1].total - a[1].total)
+                .map(
+                  ([name, g]) => `
+            <div class="product-row">
+              <div>
+                <strong>${escapeHtml(name)}</strong>
+                <div class="small">
+                  ${g.quantity.toLocaleString("pt-BR")} unidade(s) ·
+                  ${g.count} lançamento(s)
+                </div>
+              </div>
+
+              <strong>${brl(g.total)}</strong>
+            </div>
+          `,
+                )
+                .join("")
+            : '<p class="empty">Os totais aparecerão aqui.</p>';
+
+          if ($("generalNote").value !== state.generalNote) {
+            $("generalNote").value = state.generalNote || "";
+          }
+        }
+
+        $("expenseDate").value = localDate(today);
+
+        function addExpenseLine(item = {}) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "item-line";
+
+          const options = state.products
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+            .map(
+              (p) => `
+        <option
+          value="${escapeHtml(p.name)}"
+          ${p.name === item.product ? "selected" : ""}
+        >
+          ${escapeHtml(p.name)}
+        </option>
+      `,
+            )
+            .join("");
+
+          wrapper.innerHTML = `
+      <div class="item-line-head">
+        <strong class="small">Produto</strong>
+        <button type="button" class="danger remove-line">
+          Remover
+        </button>
+      </div>
+
+      <select class="line-product" required>
+        <option value="">Selecione um produto</option>
+        ${options}
+      </select>
+
+      <div class="grid2">
+        <div>
+          <label>Quantidade</label>
+          <input
+            class="line-quantity"
+            type="number"
+            min="0.01"
+            step="any"
+            value="${item.quantity ?? 1}"
+            required
+          >
+        </div>
+
+        <div>
+          <label>Valor do item (R$)</label>
+          <input
+            class="line-amount"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="0,00"
+            value="${item.amount ?? ""}"
+            required
+          >
+        </div>
+      </div>
+    `;
+
+          $("expenseItems").appendChild(wrapper);
+
+          wrapper.querySelectorAll("input, select").forEach((input) => {
+            input.addEventListener("input", updateExpenseFormTotal);
+          });
+
+          wrapper
+            .querySelector(".remove-line")
+            .addEventListener("click", () => {
+              if ($("expenseItems").children.length === 1) {
+                alert("Um gasto precisa ter pelo menos um produto.");
+                return;
+              }
+
+              wrapper.remove();
+              updateExpenseFormTotal();
+            });
+
+          updateExpenseFormTotal();
+        }
+
+        function renderExpenseItems() {
+          document.querySelectorAll(".line-product").forEach((select) => {
+            const selected = select.value;
+
+            select.innerHTML =
+              '<option value="">Selecione um produto</option>' +
+              state.products
+                .slice()
+                .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+                .map(
+                  (p) => `
+            <option value="${escapeHtml(p.name)}">
+              ${escapeHtml(p.name)}
+            </option>
+          `,
+                )
+                .join("");
+
+            select.value = selected;
+          });
+        }
+
+        function updateExpenseFormTotal() {
+          const total = [...document.querySelectorAll(".line-amount")].reduce(
+            (sum, input) => sum + Number(input.value || 0),
+            0,
+          );
+
+          $("expenseFormTotal").textContent = brl(total);
+        }
+
+        $("addExpenseItem").addEventListener("click", () => {
+          addExpenseLine();
+        });
+
+        $("expenseForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const items = [
+            ...$("expenseItems").querySelectorAll(".item-line"),
+          ].map((row) => ({
+            product: row.querySelector(".line-product").value,
+            quantity: Number(row.querySelector(".line-quantity").value),
+            amount: Number(row.querySelector(".line-amount").value),
+          }));
+
+          if (
+            !items.length ||
+            items.some((i) => !i.product || i.quantity <= 0 || i.amount < 0) ||
+            items.reduce((sum, i) => sum + i.amount, 0) <= 0
+          ) {
+            alert("Informe pelo menos um produto, quantidade e valor válido.");
+            return;
+          }
+
+          const entry = {
+            id: editingId || uid(),
+            date: $("expenseDate").value,
+            items,
+            amount: items.reduce((sum, i) => sum + i.amount, 0),
+            note: $("expenseNote").value.trim(),
+            receipt: $("receipt").checked,
+          };
+
+          if (editingId) {
+            state.expenses = state.expenses.map((item) =>
+              item.id === editingId ? entry : item,
+            );
+          } else {
+            state.expenses.push(entry);
+          }
+
+          save();
+          resetForm();
+          render();
+        });
+
+        function resetForm() {
+          editingId = null;
+
+          $("expenseForm").reset();
+          $("expenseDate").value = localDate(today);
+          $("expenseItems").innerHTML = "";
+
+          addExpenseLine();
+
+          $("saveExpense").textContent = "Adicionar gasto";
+          $("cancelEdit").classList.add("hidden");
+        }
+
+        $("cancelEdit").addEventListener("click", resetForm);
+
+        $("productForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const name = $("newProduct").value.trim();
+
+          if (!name) return;
+
+          if (
+            state.products.some(
+              (p) =>
+                p.name.toLocaleLowerCase("pt-BR") ===
+                name.toLocaleLowerCase("pt-BR"),
+            )
+          ) {
+            alert("Esse produto já está cadastrado.");
+            return;
+          }
+
+          state.products.push({
+            id: uid(),
+            name,
+          });
+
+          $("newProduct").value = "";
+
+          save();
+          render();
+        });
+
+        $("productList").addEventListener("click", (e) => {
+          const button = e.target.closest("[data-delete-product]");
+
+          if (!button) return;
+
+          const product = state.products.find(
+            (p) => p.id === button.dataset.deleteProduct,
+          );
+
+          if (!product) return;
+
+          if (
+            state.expenses.some((x) =>
+              (x.items || [{ product: x.product }]).some(
+                (item) => item.product === product.name,
+              ),
+            )
+          ) {
+            alert(
+              "Esse produto já possui lançamentos. Exclua ou altere " +
+                "os lançamentos antes de remover o cadastro.",
+            );
+            return;
+          }
+
+          if (confirm(`Excluir o cadastro “${product.name}”?`)) {
+            state.products = state.products.filter((p) => p.id !== product.id);
+
+            save();
+            render();
+          }
+        });
+
+        $("expenseList").addEventListener("click", (e) => {
+          const edit = e.target.closest("[data-edit]");
+          const del = e.target.closest("[data-delete]");
+
+          if (edit) {
+            const item = state.expenses.find((x) => x.id === edit.dataset.edit);
+
+            if (!item) return;
+
+            editingId = item.id;
+            $("expenseItems").innerHTML = "";
+
+            (
+              item.items || [
+                {
+                  product: item.product,
+                  quantity: item.quantity,
+                  amount: item.amount,
+                },
+              ]
+            ).forEach((line) => addExpenseLine(line));
+
+            $("expenseDate").value = item.date;
+            $("expenseNote").value = item.note || "";
+            $("receipt").checked = !!item.receipt;
+
+            $("saveExpense").textContent = "Salvar alterações";
+            $("cancelEdit").classList.remove("hidden");
+
+            activateTab("home");
+            $("expenseForm").scrollIntoView({ behavior: "smooth" });
+          }
+
+          if (del) {
+            const item = state.expenses.find(
+              (x) => x.id === del.dataset.delete,
+            );
+
+            if (
+              item &&
+              confirm(`Excluir este lançamento (${brl(item.amount)})?`)
+            ) {
+              state.expenses = state.expenses.filter((x) => x.id !== item.id);
+
+              if (editingId === item.id) {
+                resetForm();
+              }
+
+              save();
+              render();
+            }
+          }
+        });
+
+        $("filterText").addEventListener("input", render);
+
+        $("generalNote").addEventListener("input", () => {
+          state.generalNote = $("generalNote").value;
+          save();
+        });
+
+        function download(filename, content, type) {
+          const blob = new Blob([content], { type });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+
+          a.href = url;
+          a.download = filename;
+
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        $("jsonButton").addEventListener("click", () => {
+          download(
+            `backup-construcao-${localDate(today)}.json`,
+            JSON.stringify(
+              {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                ...state,
+              },
+              null,
+              2,
+            ),
+            "application/json",
+          );
+        });
+
+        $("importJson").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+
+          if (!file) return;
+
+          try {
+            const imported = JSON.parse(await file.text());
+
+            if (
+              !Array.isArray(imported.products) ||
+              !Array.isArray(imported.expenses)
+            ) {
+              throw new Error("Formato inválido");
+            }
+
+            if (
+              !confirm(
+                "A restauração substituirá os dados atuais. Deseja continuar?",
+              )
+            ) {
+              return;
+            }
+
+            state = {
+              products: imported.products,
+              generalNote: imported.generalNote || "",
+              expenses: imported.expenses,
+            };
+
+            save();
+            resetForm();
+            render();
+
+            alert("Backup restaurado com sucesso.");
+          } catch (err) {
+            alert(
+              "Não foi possível importar esse JSON. " +
+                "Verifique se é um backup deste aplicativo.",
+            );
+          } finally {
+            e.target.value = "";
+          }
+        });
+
+       $('pdfButton').addEventListener('click', async () => {
+  const main = document.querySelector('main');
+  const button = $('pdfButton');
+
+  button.disabled = true;
+  button.textContent = 'Gerando PDF...';
+
+  main.classList.add('pdf-export');
+
+  const options = {
+    margin: 10,
+    filename: `relatorio-construcao-${localDate(today)}.pdf`,
+    image: {
+      type: 'jpeg',
+      quality: 0.98
+    },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff'
+    },
+    jsPDF: {
+      unit: 'mm',
+      format: 'a4',
+      orientation: 'portrait'
+    },
+    pagebreak: {
+      mode: ['css', 'legacy'],
+      before: [
+        '#tab-products',
+        '#tab-launches',
+        '#tab-totals'
+      ]
+    }
+  };
+
+  try {
+    await html2pdf()
+      .set(options)
+      .from(main)
+      .save();
+  } catch (error) {
+    console.error('Erro ao gerar PDF:', error);
+    alert('Não foi possível gerar o PDF. Tente novamente.');
+  } finally {
+    main.classList.remove('pdf-export');
+    button.disabled = false;
+    button.textContent = '⇩ Baixar resumo PDF';
+  }
+});
+
+        function activateTab(name) {
+          document.querySelectorAll(".tab-button").forEach((button) => {
+            button.classList.toggle("active", button.dataset.tab === name);
+          });
+
+          document.querySelectorAll(".tab-panel").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `tab-${name}`);
+          });
+
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+          });
+        }
+
+        document.querySelectorAll("[data-tab]").forEach((button) => {
+          button.addEventListener("click", () => {
+            activateTab(button.dataset.tab);
+          });
+        });
+
+        document.querySelectorAll("[data-go-tab]").forEach((button) => {
+          button.addEventListener("click", () => {
+            activateTab(button.dataset.goTab);
+          });
+        });
+
+        addExpenseLine();
+        render();
+      })();
+    </script>
+  </body>
+</html>
